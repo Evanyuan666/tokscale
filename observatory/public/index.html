@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Paradox Haze — Token Observatory</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#overview">
+          <svg viewBox="0 0 48 48" width="47" height="47" aria-hidden="true">
+            <defs>
+              <linearGradient id="logo" x1="0" y1="0" x2=".7" y2="1">
+                <stop stop-color="#fff" />
+                <stop offset="1" stop-color="#9762ff" />
+              </linearGradient>
+            </defs>
+            <ellipse
+              cx="24"
+              cy="24"
+              rx="24"
+              ry="9"
+              transform="rotate(-36 24 24)"
+              fill="none"
+              stroke="#aa85ff"
+              stroke-width="1.6"
+            />
+            <path
+              d="M24 2Q25 22 42 24Q25 26 24 46Q22 26 6 24Q22 22 24 2"
+              fill="url(#logo)"
+            />
+            <circle cx="39" cy="9" r="2.5" fill="#faf9ff" /></svg
+          ><span>Paradox Haze<small>TOKEN OBSERVATORY</small></span></a
+        >
+        <nav>
+          <a href="#overview">总览</a><a href="#activity">热力图</a
+          ><a href="#compare">用量分布</a>
+        </nav>
+        <div class="tools">
+          <span id="status" role="status" title="页面可见时每分钟自动更新"
+            >读取中</span
+          >
+          <button
+            id="refresh"
+            class="icon"
+            aria-label="重新扫描"
+            title="重新扫描"
+            data-icon="refresh"
+          ></button>
+          <button id="export" class="primary" disabled>
+            <i data-icon="download"></i>导出
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="overview">
+      <div id="message" role="status">正在读取本机 Tokscale 报表…</div>
+      <div id="content" hidden>
+        <div class="heading">
+          <h1>用量总览</h1>
+          <span id="date"></span>
+        </div>
+        <section id="cards" aria-label="Token 统计"></section>
+        <div class="charts">
+          <section class="panel trend">
+            <div class="row">
+              <h2><i data-icon="trend"></i>用量趋势</h2>
+              <div class="controls">
+                <div class="switch" id="unit">
+                  <button data-key="day">日</button
+                  ><button data-key="week">周</button
+                  ><button data-key="month">月</button>
+                </div>
+                <select id="range" aria-label="趋势范围">
+                  <option value="7">近 7 天</option>
+                  <option value="30" selected>近 30 天</option>
+                  <option value="90">近 90 天</option>
+                  <option value="all">全部日期</option>
+                </select>
+              </div>
+            </div>
+            <div class="trendinfo">
+              <strong id="trendSum"></strong><span>Tokens</span
+              ><span id="trendDates"></span>
+            </div>
+            <div
+              id="plot"
+              tabindex="0"
+              role="group"
+              aria-label="趋势图，左右键逐项查看"
+            ></div>
+          </section>
+          <section class="panel challenge">
+            <div class="row">
+              <h2><i data-icon="target"></i>Token Challenge</h2>
+              <button
+                class="icon"
+                id="configure"
+                aria-label="设置目标"
+                title="设置目标"
+                data-icon="settings"
+              ></button>
+            </div>
+            <div id="meter"></div>
+            <div class="row goalCaption">
+              <span id="goalPeriod"></span><span id="goalNumbers"></span>
+            </div>
+            <progress
+              id="progress"
+              max="1"
+              aria-label="目标完成进度"
+            ></progress>
+          </section>
+        </div>
+        <section class="panel activity" id="activity">
+          <div class="row">
+            <h2><i data-icon="grid"></i>活跃热力图</h2>
+            <div class="controls">
+              <select id="year" aria-label="热力图年份"></select>
+              <div class="switch" id="view">
+                <button data-key="2d">2D</button
+                ><button data-key="3d">3D</button>
+              </div>
+            </div>
+          </div>
+          <div class="heatScroll">
+            <div
+              id="heat"
+              tabindex="0"
+              role="group"
+              aria-label="用量热力图，上下键按天、左右键按周查看"
+            ></div>
+          </div>
+          <div class="row heatFoot">
+            <span id="inspect" aria-live="polite"></span
+            ><span id="legend">低</span>
+          </div>
+        </section>
+        <section id="compare">
+          <div class="heading">
+            <h2>用量分布</h2>
+            <select id="scope" aria-label="平台与模型统计范围">
+              <option value="all">全部日期</option>
+              <option value="month">本月</option>
+              <option value="week">本周</option>
+              <option value="day">今日</option>
+            </select>
+          </div>
+          <div class="lists">
+            <section class="panel">
+              <h3><i data-icon="layers"></i>AI 平台</h3>
+              <div id="clients"></div>
+            </section>
+            <section class="panel">
+              <h3><i data-icon="box"></i>模型</h3>
+              <div id="models"></div>
+            </section>
+            <section class="panel">
+              <h3><i data-icon="folder"></i>工作目录 <small>累计</small></h3>
+              <div id="projects"></div>
+            </section>
+          </div>
+        </section>
+        <div id="notes"></div>
+      </div>
+      <footer>
+        <span>Paradox Haze · Token Observatory</span
+        ><span
+          >Powered by Tokscale <span id="version"></span> · MIT © 2025 Junho
+          Yeo</span
+        >
+      </footer>
+    </main>
+    <dialog id="settings">
+      <form id="form">
+        <h2>设置 Token Challenge</h2>
+        <label
+          >目标周期<select id="period">
+            <option value="day">每天</option>
+            <option value="week">每周（周一开始）</option>
+            <option value="month">每月</option>
+            <option value="all">累计</option>
+          </select></label
+        >
+        <label
+          >目标 Token 数<input
+            type="number"
+            min="1"
+            max="9007199254740991"
+            step="1"
+            id="target"
+            required
+        /></label>
+        <p>目标保存在当前浏览器。首次使用预设每月 1 亿 Token。</p>
+        <div class="tools">
+          <button type="button" data-close>取消</button
+          ><button class="primary">保存目标</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="download">
+      <h2>导出本次扫描</h2>
+      <p>
+        包含全部日期、平台、模型和累计工作目录统计。文件含目录名称，请留意分享范围。
+      </p>
+      <div class="tools">
+        <button data-close>取消</button><button data-file="csv">CSV</button
+        ><button data-file="json" class="primary">JSON</button>
+      </div>
+    </dialog>
+    <div id="tip" hidden></div>
+  </body>
+</html>
