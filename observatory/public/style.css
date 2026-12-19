@@ -661,3 +661,165 @@ dialog label {
     font-size: 11px;
   }
 }
+.billing {
+  margin-top: 18px;
+  background: linear-gradient(115deg, #191725, #12121c 75%);
+}
+.billHead,
+#billTotal,
+#leaders,
+.trendinfo {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#fx {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+#billTotal,
+#leaders,
+.costBar {
+  display: flex;
+  align-items: center;
+}
+#billTotal {
+  margin: 10px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  column-gap: 17px;
+}
+#billTotal strong {
+  font-size: 19px;
+  font-weight: 600;
+  color: #efe9ff;
+}
+.costBar {
+  height: 10px;
+  border-radius: 6px;
+  background: #2b293a;
+  overflow: hidden;
+  gap: 2px;
+}
+.costBar span {
+  height: 100%;
+  border-radius: 2px;
+}
+#leaders {
+  column-gap: 20px;
+  row-gap: 6px;
+  margin-top: 13px;
+  font-size: 12px;
+  color: #ddd9ef;
+}
+#leaders span {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#leaders span::before {
+  content: "";
+  display: inline-block;
+  background: var(--dot);
+  border-radius: 3px;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+}
+#incomplete:not(:empty) {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #efc990;
+}
+.billing summary {
+  font-size: 13px;
+  color: #c5aaff;
+  cursor: pointer;
+  width: fit-content;
+  margin-top: 14px;
+}
+.billing p {
+  margin-bottom: 0;
+  line-height: 1.8;
+}
+.modelScroll {
+  max-height: 340px;
+  overflow: auto;
+  scrollbar-color: #494260 transparent;
+  margin-top: 10px;
+}
+.billing table {
+  border-spacing: 0;
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+.billing th,
+.billing td {
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.billing th {
+  position: sticky;
+  top: 0;
+  background: #232131;
+  color: #c9c5db;
+  font-weight: 500;
+}
+.billing td:first-child,
+.billing th:first-child {
+  text-align: left;
+}
+.billing td:nth-child(2) {
+  color: #cfb8ff;
+  font-weight: 600;
+}
+.billing td:last-child {
+  font-size: 12px;
+  color: var(--muted);
+}
+.billing tr:hover {
+  background: #ffffff06;
+}
+.metric small,
+#trendCost {
+  color: #ceb4ff;
+  font-weight: 500;
+}
+.metric small {
+  display: inline-block;
+  max-width: 63%;
+  overflow-wrap: anywhere;
+}
+#trendCost {
+  font-size: 14px;
+}
+@media (max-width: 680px) {
+  #fx {
+    order: 3;
+    width: 100%;
+    font-size: 11px;
+  }
+  #leaders {
+    font-size: 11px;
+    column-gap: 12px;
+  }
+  #billTotal {
+    gap: 6px;
+  }
+  #billTotal strong {
+    width: 100%;
+    font-size: 17px;
+  }
+  .metric small {
+    max-width: 68%;
+    font-size: 11px;
+  }
+  .billing th,
+  .billing td {
+    padding: 9px;
+  }
+  #trendDates {
+    font-size: 11px;
+  }
+}

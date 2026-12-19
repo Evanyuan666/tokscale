@@ -24,6 +24,15 @@ npm start
 
 若已在当前用户的启动目录中部署 Paradox Haze 快捷方式，登录后服务会最小化运行。请保持安装目录和 Node.js 的位置不变。双击 Start.cmd 可打开已运行的服务。关闭名为 Paradox Haze 的终端会结束当前服务。要取消登录启动，在 Windows 启动应用中禁用 Paradox Haze，或从用户启动目录移除对应快捷方式。独立压缩包不会自动写入系统启动目录。
 
+## 人民币费用
+
+概览显示四个周期的人民币费用。展开“全部模型与计价依据”可按模型查看金额、费用占比、Token 数、每百万 Token 的实际混合均价和计价来源。均价包含缓存命中，用已计价的人民币金额除以对应 Token 数后乘以一百万。占比按已计价费用计算。
+
+- 优先使用 Tokscale 返回的费用，保留平台回报（含明确为零的金额）、自定义价格、目录估价和混合来源。混合金额无法再拆分。没有可信报价时，仅对内置表中匹配的模型按基础单价估算。输入、输出（含独立推理）、缓存读取和缓存写入分别计算，不重复累计。
+- 内置单价取自 2026-12-19 的 Tokscale 公开目录快照（LiteLLM、OpenRouter）。参考 [OpenAI 价格](https://developers.openai.com/api/docs/pricing) 与 [DeepSeek 价格](https://api-docs.deepseek.com/quick_start/pricing/)。模型别名、长上下文、推理档位、峰谷时段等可能使目录与实际账单存在差异。未估算订阅月费、税费、折扣或赠送额度。
+- 无日期用量仅计入累计 Token。缺价和缺少必要费率的记录未计入费用，不视为免费。工作目录汇总与每日明细重叠，避免重复收费，CSV 的 workspace 行不分摊费用。CSV 的 cost_cny、cost_source、unpriced_tokens、usd_cny、fx_date 分别为人民币金额、价格来源、未计价 Token、汇率和汇率日期。JSON 同时保留 CLI 的美元原值及人民币分类小计。
+- 运行期间首次扫描及此后每 24 小时尝试用 Tokscale 的 pricing refresh 获取公开目录，并用[欧洲央行参考汇率](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml)同日的 CNY/EUR 与 USD/EUR 计算美元兑人民币汇率。全部历史用量按同一汇率折算，日期显示在面板上。更新失败使用缓存或内置参考值，一小时后重试。设置环境变量 PARADOX_OFFLINE=1 可禁用联网更新。价格和汇率请求不包含个人用量、项目路径或对话内容。
+
 ## 使用
 
 - 打开页面或点右上角刷新即可重新扫描。页面可见时每分钟自动刷新，后台标签页与弹窗打开期间暂停。没有记录时显示空状态。扫描失败时会保留上一次成功的结果并提示错误。

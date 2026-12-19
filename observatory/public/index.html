@@ -66,6 +66,45 @@
           <span id="date"></span>
         </div>
         <section id="cards" aria-label="Token 统计"></section>
+        <section class="panel billing" id="billing">
+          <div class="row billHead">
+            <h2><i data-icon="layers"></i>模型费用</h2>
+            <span id="fx"></span>
+            <select id="costPeriod" aria-label="模型费用周期">
+              <option value="all">累计</option>
+              <option value="month">本月</option>
+              <option value="week">本周</option>
+              <option value="day">今日</option>
+            </select>
+          </div>
+          <div id="billTotal"></div>
+          <div class="costBar" id="costBar"></div>
+          <div id="leaders"></div>
+          <details id="modelDetails">
+            <summary>全部模型与计价依据</summary>
+            <div class="modelScroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>模型</th>
+                    <th>费用（人民币）</th>
+                    <th>占比</th>
+                    <th>Token 数</th>
+                    <th>每百万 Token 均价</th>
+                    <th>来源</th>
+                  </tr>
+                </thead>
+                <tbody id="costRows"></tbody>
+              </table>
+            </div>
+            <p>
+              优先采用平台回报费用，其余按 Tokscale
+              目录或内置参考价估算。均价按已计价费用和对应 Token
+              数计算，包含缓存与推理。全部历史费用按同一参考汇率折算，未计入订阅、税费和账户优惠，实付以账单为准。
+            </p>
+          </details>
+          <div id="incomplete" role="status"></div>
+        </section>
         <div class="charts">
           <section class="panel trend">
             <div class="row">
@@ -85,8 +124,8 @@
               </div>
             </div>
             <div class="trendinfo">
-              <strong id="trendSum"></strong><span>Tokens</span
-              ><span id="trendDates"></span>
+              <strong id="trendSum"></strong><span>Tokens</span>
+              <span id="trendCost"></span><span id="trendDates"></span>
             </div>
             <div
               id="plot"

@@ -8,10 +8,162 @@ import {
   sum,
   validGoal,
   csv,
+  attachCosts,
+  costSummary,
 } from "./stats.mjs";
 import { exact, compact, spark, gauge, heatmap, plot } from "./charts.mjs";
 
 const $ = (id) => document.getElementById(id);
+const currency = new Intl.NumberFormat("zh-CN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+export function money(value) {
+  if (value == null) return "未计价";
+  return value > 0 && value < 0.01 ? "<¥0.01" : "¥" + currency.format(value);
+}
+const sourceNames = {
+  reported: "平台回报",
+  estimated: "目录估算",
+  custom: "自定义估算",
+  mixed: "混合来源",
+  snapshot: "内置估算",
+  unpriced: "缺价",
+};
+const palette = [
+  "#b698ff",
+  "#8076ed",
+  "#61baea",
+  "#6ad1bd",
+  "#e6b36d",
+  "#585470",
+];
+function billLabel(bill) {
+  if (bill.costCny == null) return "未计价";
+  const label = bill.incomplete
+    ? "部分费用"
+    : bill.sources.length === 1 && bill.sources[0] === "reported"
+      ? "平台回报"
+      : "费用估算";
+  return label + " " + money(bill.costCny);
+}
+function billing() {
+  const key = $("costPeriod").value;
+  const bill = data.costs[key];
+  const groups = new Map();
+  for (const day of data.days) {
+    if (
+      key !== "all" &&
+      (day.date < start(data.today, key) || day.date > data.today)
+    )
+      continue;
+    for (const row of day.clients) {
+      if (!row.tokens && !row.costCny) continue;
+      if (!groups.has(row.model)) groups.set(row.model, []);
+      groups.get(row.model).push(row);
+    }
+  }
+  const models = Array.from(groups, ([name, items]) => ({
+    name,
+    tokens: sum(items),
+    ...costSummary(items),
+  })).sort((a, b) => (b.costCny ?? -1) - (a.costCny ?? -1));
+  const fx = data.fx;
+  $("fx").textContent =
+    "1 美元 ≈ ¥" +
+    fx.rate.toFixed(4) +
+    " · " +
+    fx.date +
+    " ECB" +
+    (fx.fallback ? "（内置）" : "");
+  const summary = $("billTotal");
+  summary.replaceChildren();
+  const heading = document.createElement("strong");
+  heading.textContent = periods[key] + billLabel(bill);
+  summary.append(heading);
+  for (const [label, field, source] of [
+    ["平台回报", "reportedCny", ["reported"]],
+    ["估算", "estimatedCny", ["estimated", "custom", "snapshot"]],
+    ["混合来源", "mixedCny", ["mixed"]],
+  ]) {
+    if (
+      bill.sources.some((s) => source.includes(s)) &&
+      (bill.sources.includes("reported") || bill.sources.includes("mixed")) &&
+      bill.sources.length > 1
+    ) {
+      const part = document.createElement("span");
+      part.textContent = label + " " + money(bill[field]);
+      summary.append(part);
+    }
+  }
+  const note = document.createElement("span");
+  note.textContent =
+    models.length + " 个模型 · 按 API 用量折算，实付以账单为准";
+  summary.append(note);
+  const bar = $("costBar"),
+    legend = $("leaders"),
+    body = $("costRows");
+  bar.replaceChildren();
+  legend.replaceChildren();
+  body.replaceChildren();
+  for (const model of models) {
+    const amount = model.costCny,
+      priced = model.tokens - model.unpricedTokens;
+    const ratio = bill.costCny && amount != null ? amount / bill.costCny : null;
+    const tr = document.createElement("tr");
+    for (const text of [
+      model.name,
+      money(amount),
+      ratio == null
+        ? "—"
+        : ratio > 0 && ratio < 0.001
+          ? "<0.1%"
+          : (ratio * 100).toFixed(1) + "%",
+      exact(model.tokens),
+      priced ? money((amount * 1e6) / priced) : "—",
+      model.sources.map((s) => sourceNames[s]).join(" / "),
+    ]) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  const paid = models.filter((m) => m.costCny > 0);
+  const visible = paid.slice(0, 5);
+  if (paid.length > 5)
+    visible.push({
+      name: "其他",
+      costCny: paid.slice(5).reduce((n, m) => n + m.costCny, 0),
+    });
+  visible.forEach((m, i) => {
+    const stripe = document.createElement("span");
+    stripe.style.width = (m.costCny / bill.costCny) * 100 + "%";
+    stripe.style.background = palette[i];
+    stripe.title = m.name + " · " + money(m.costCny);
+    bar.append(stripe);
+    const item = document.createElement("span");
+    item.style.setProperty("--dot", palette[i]);
+    item.textContent = m.name + "  " + money(m.costCny);
+    legend.append(item);
+  });
+  $("incomplete").textContent = [
+    bill.unpricedTokens
+      ? exact(bill.unpricedTokens) + " 个 Token 缺价或无日期，未计入费用。"
+      : "",
+    bill.incomplete && !bill.unpricedTokens
+      ? "Tokscale 标记部分日期的价格不完整，费用仅供参考。"
+      : "",
+    !models.length ? "所选周期暂无带日期的用量。" : "",
+    data.legacyPricing
+      ? "当前服务使用内置参考价，下一次服务启动后自动使用 Tokscale 报价。"
+      : "",
+    data.pricingWarning
+      ? "Tokscale 提示部分定价可能缺失或过期，合计可能偏低。"
+      : "",
+  ].join(" ");
+}
+$("costPeriod").onchange = billing;
 const icons = {
   refresh:
     "M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6",
@@ -59,6 +211,13 @@ function trend() {
       : data.today;
   const rows = series(data.days, since, until, unit);
   $("trendSum").textContent = exact(sum(rows));
+  const days = data.days.filter((d) => d.date >= since && d.date <= until);
+  const bill = costSummary(days.flatMap((d) => d.clients));
+  $("trendCost").textContent =
+    money(bill.costCny) +
+    (bill.unpricedTokens || days.some((d) => d.costIncomplete)
+      ? "（部分）"
+      : "");
   const shortDate = (d) =>
     d
       .slice(since.slice(0, 4) === until.slice(0, 4) ? 5 : 2)
@@ -196,15 +355,11 @@ function render() {
   $("version").textContent = data.version;
   $("cards").innerHTML = Object.entries(totals(data))
     .map(([key, value]) => {
-      const subtitle = {
-        day: "当天",
-        week: "周一至今",
-        month: "月初至今",
-        all: "全部记录",
-      }[key];
+      const subtitle = billLabel(data.costs[key]);
       return `<article class="panel metric"><div class="label"><i>${icon(key)}</i>${periods[key]} Tokens</div><strong title="${exact(value)}">${value >= 1e10 ? compact(value) : exact(value)}</strong><small>${subtitle}</small>${spark(data, key)}</article>`;
     })
     .join("");
+  billing();
   const year = $("year"),
     prev = year.value;
   const years = [
@@ -255,6 +410,10 @@ async function refresh() {
     });
     if (!response.ok) throw Error("Report unavailable");
     data = await response.json();
+    if (!data.costs) {
+      data.legacyPricing = true;
+      attachCosts(data);
+    }
     render();
     $("message").hidden = Boolean(sum(data.days) + data.undated);
     $("message").textContent =
