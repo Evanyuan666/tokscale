@@ -1,3 +1,18 @@
+# Paradox Haze — Token Observatory
+
+**[⬇ 下载 Windows 桌面版 ZIP](https://github.com/Evanyuan666/tokscale/raw/refs/heads/main/Paradox-Haze-Windows.zip)**　｜　**[✦ 一键添加到桌面](https://github.com/Evanyuan666/tokscale/raw/refs/heads/main/Install-Desktop.cmd)**　｜　[中文使用说明](./observatory/README.md)
+
+需要 [Node.js 20+](https://nodejs.org/)。首次安装需要联网，两种方式任选其一。
+
+- **一键添加到桌面**　下载并双击 `Install-Desktop.cmd`。脚本自动下载并校验安装包，解压到当前用户的 `%LOCALAPPDATA%\ParadoxHaze`，然后创建桌面快捷方式。如果浏览器显示脚本内容，右键上方入口，选择“链接另存为”。
+- **手动安装**　下载 ZIP，完整解压到固定位置，双击 `Add-to-Desktop.cmd`，保留解压目录。
+
+以后双击桌面上的紫色星环图标即可使用。如果桌面已有其他目录下的同名快捷方式，安装程序会保留原快捷方式，请先重命名旧图标再安装。
+
+用量来自本机 Tokscale，支持日、周、月、累计、平台和项目统计、2D/3D 热力图、Token Challenge 与 CSV / JSON 导出。无需上传会话记录。
+
+---
+
 <!-- <CENTERED SECTION FOR GITHUB DISPLAY> -->
 
 <div align="center">
@@ -7,6 +22,8 @@
 </div>
 
 > A high-performance CLI tool and visualization dashboard for tracking token usage and costs across multiple AI coding agents.
+
+**[Paradox Haze — Token Observatory](./observatory/README.md)** · This fork adds an independent, local dashboard. Run `cd observatory`, `npm ci`, then `npm start` with Node.js 20+.
 
 > [!TIP]
 >
