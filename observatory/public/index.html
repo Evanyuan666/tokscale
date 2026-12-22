@@ -39,7 +39,7 @@
         >
         <nav>
           <a href="#overview">总览</a><a href="#activity">热力图</a
-          ><a href="#compare">用量分布</a>
+          ><a href="#compare">用量分布</a><a href="#radar">新模型</a>
         </nav>
         <div class="tools">
           <span id="status" role="status" title="页面可见时每分钟自动更新"
@@ -204,6 +204,46 @@
               <div id="projects"></div>
             </section>
           </div>
+        </section>
+        <section class="panel radar" id="radar">
+          <div class="row radarHead">
+            <h2><i data-icon="radar"></i>新模型雷达</h2>
+            <span id="radarMeta">等待检测公开模型目录…</span>
+            <div class="controls">
+              <div class="switch" id="radarMode">
+                <button data-key="recent">近 30 天</button
+                ><button data-key="new">本次新增</button
+                ><button data-key="price">价格变动</button>
+              </div>
+              <select id="radarVendor" aria-label="筛选厂商">
+                <option value="all">全部厂商</option>
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="google">Google</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="zhipu">智谱 GLM</option>
+                <option value="moonshot">月之暗面 Kimi</option>
+                <option value="xai">xAI Grok</option>
+                <option value="qwen">通义 Qwen</option>
+                <option value="meta">Meta Llama</option>
+                <option value="mistral">Mistral</option>
+              </select>
+              <button
+                id="radarRefresh"
+                class="icon"
+                aria-label="立即检测新模型"
+                title="立即检测新模型"
+                data-icon="refresh"
+              ></button>
+            </div>
+          </div>
+          <div id="radarSummary" class="radarSummary"></div>
+          <div id="radarList" class="radarList"></div>
+          <p class="radarFoot">
+            自动从 OpenRouter 与 LiteLLM 公开目录比对厂家上新模型，每 6
+            小时刷新一次；请求不包含任何个人用量或对话内容。价格按当前 ECB
+            参考汇率折算为每百万 Token。
+          </p>
         </section>
         <div id="notes"></div>
       </div>

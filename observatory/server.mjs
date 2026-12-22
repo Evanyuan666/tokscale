@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { scan } from "./reports.mjs";
+import { checkNewModels } from "./model-watch.mjs";
 
 const files = new Map([
   ["/", ["index.html", "text/html"]],
@@ -14,8 +15,9 @@ const files = new Map([
   ]),
 ]);
 
-export function dashboard(load = scan) {
+export function dashboard(load = scan, loadModels = checkNewModels) {
   let running;
+  let modelsRunning;
   const server = createServer(async (req, res) => {
     const host = "127.0.0.1:" + server.address().port;
     res.setHeader("Cache-Control", "no-store");
@@ -35,7 +37,8 @@ export function dashboard(load = scan) {
     }
     if (req.method !== "GET") return res.writeHead(405).end();
     try {
-      if (req.url === "/api/usage") {
+      const url = new URL(req.url || "/", "http://" + host);
+      if (url.pathname === "/api/usage") {
         if (req.headers["x-observatory"] !== "local")
           return res.writeHead(403).end();
         running ??= load().finally(() => {
@@ -47,8 +50,27 @@ export function dashboard(load = scan) {
           .end(JSON.stringify(data));
         return;
       }
-      if (!files.has(req.url)) return res.writeHead(404).end();
-      const [file, type] = files.get(req.url);
+      if (url.pathname === "/api/models") {
+        if (req.headers["x-observatory"] !== "local")
+          return res.writeHead(403).end();
+        const force = url.searchParams.get("refresh") === "1";
+        const daysParam = Number(url.searchParams.get("days"));
+        const days = Number.isInteger(daysParam) && daysParam > 0 && daysParam <= 365 ? daysParam : 30;
+        const vendorsRaw = url.searchParams.get("vendor") || "";
+        const vendors = vendorsRaw
+          ? vendorsRaw.split(",").map((v) => v.trim()).filter(Boolean)
+          : undefined;
+        modelsRunning ??= loadModels({ force, days, vendors }).finally(() => {
+          modelsRunning = undefined;
+        });
+        const modelsData = await modelsRunning;
+        res
+          .writeHead(200, { "Content-Type": "application/json; charset=utf-8" })
+          .end(JSON.stringify(modelsData));
+        return;
+      }
+      if (!files.has(url.pathname)) return res.writeHead(404).end();
+      const [file, type] = files.get(url.pathname);
       const bytes = await readFile(
         new URL("./public/" + file, import.meta.url),
       );

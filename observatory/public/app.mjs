@@ -180,6 +180,7 @@ const icons = {
   layers: "M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4",
   box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10",
   folder: "M3 5h7l2 3h9v12H3z",
+  radar: "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M12 12l6.3 -6.3",
 };
 const icon = (name) =>
   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
@@ -187,6 +188,8 @@ document.querySelectorAll("[data-icon]").forEach((el) => {
   el.innerHTML = icon(el.dataset.icon);
 });
 let data,
+  modelsData,
+  radarMode = "recent",
   unit = "day",
   view = "2d";
 let goal = { period: "month", target: 100000000 };
@@ -398,6 +401,7 @@ function render() {
       return p;
     }),
   );
+  renderRadar();
 }
 async function refresh() {
   if ($("refresh").disabled) return;
@@ -451,13 +455,192 @@ function nav() {
     scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
   const id =
     bottom && scrollY > 0
-      ? "compare"
-      : $("activity").getBoundingClientRect().top <= 110 && data
-        ? "activity"
-        : "overview";
+      ? "radar"
+      : $("radar").getBoundingClientRect().top <= 140 && data
+        ? "radar"
+        : $("compare").getBoundingClientRect().top <= 140 && data
+          ? "compare"
+          : $("activity").getBoundingClientRect().top <= 110 && data
+            ? "activity"
+            : "overview";
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("selected", a.hash === "#" + id));
 }
 window.addEventListener("scroll", nav, { passive: true });
 nav();
+
+function formatModelPrice(pricing) {
+  if (!pricing || (pricing.input == null && pricing.output == null))
+    return "暂无公开报价";
+  const rate = data?.fx?.rate || 6.7038;
+  const fmt = (usd) =>
+    usd == null ? "—" : "¥" + (usd * rate < 0.01 && usd > 0 ? "<0.01" : (usd * rate).toFixed(2));
+  const usdFmt = (usd) =>
+    usd == null ? "—" : "$" + (usd < 0.01 && usd > 0 ? usd.toFixed(4) : usd.toFixed(2));
+  return `入 ${fmt(pricing.input)} (${usdFmt(pricing.input)}) · 出 ${fmt(pricing.output)} (${usdFmt(pricing.output)})`;
+}
+
+function renderRadar() {
+  const summaryEl = $("radarSummary");
+  const listEl = $("radarList");
+  const metaEl = $("radarMeta");
+  if (!summaryEl || !listEl || !metaEl) return;
+  summaryEl.replaceChildren();
+  listEl.replaceChildren();
+  if (!modelsData) {
+    metaEl.textContent = "等待检测公开模型目录…";
+    return;
+  }
+  const sourceText = (modelsData.sources || [])
+    .map((s) => `${s.name} ${s.ok ? s.count : "离线"}`)
+    .join(" · ");
+  const checked = modelsData.lastCheckedAt
+    ? new Date(modelsData.lastCheckedAt).toLocaleString("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "未更新";
+  metaEl.textContent =
+    (modelsData.offline
+      ? "离线模式 · "
+      : modelsData.stale
+        ? "缓存结果 · "
+        : "已同步 · ") +
+    checked +
+    (sourceText ? " · " + sourceText : "");
+
+  const chips = [
+    ["追踪总数", modelsData.totalTracked ?? 0],
+    ["本次新增", modelsData.newlyDiscovered?.length ?? 0],
+    [`近 ${modelsData.days || 30} 天上新`, modelsData.recentReleases?.length ?? 0],
+    ["价格变动", modelsData.priceChanges?.length ?? 0],
+  ];
+  for (const [label, val] of chips) {
+    const chip = document.createElement("span");
+    chip.className = "radarChip";
+    chip.innerHTML = `${label} <strong>${val}</strong>`;
+    summaryEl.append(chip);
+  }
+
+  const vendor = $("radarVendor").value;
+  const pick = (items) =>
+    (items || []).filter((m) => vendor === "all" || m.vendor === vendor);
+
+  if (radarMode === "price") {
+    const changes = pick(modelsData.priceChanges);
+    if (!changes.length) {
+      const empty = document.createElement("div");
+      empty.className = "radarEmpty";
+      empty.textContent = "暂未检测到价格变动记录。";
+      listEl.append(empty);
+      return;
+    }
+    for (const c of changes) {
+      const card = document.createElement("article");
+      card.className = "modelCard";
+      const top = document.createElement("div");
+      top.className = "modelCardTop";
+      const tag = document.createElement("span");
+      tag.className = "vendorTag";
+      tag.textContent = c.vendorLabel || c.vendor;
+      const dt = document.createElement("span");
+      dt.className = "modelCardId";
+      dt.textContent = (c.changedAt || "").slice(0, 10);
+      top.append(tag, dt);
+      const title = document.createElement("div");
+      title.className = "modelCardTitle";
+      title.textContent = c.name;
+      const meta = document.createElement("div");
+      meta.className = "modelCardMeta";
+      meta.textContent = `调整前: ${formatModelPrice(c.before)} → 现价: ${formatModelPrice(c.after)}`;
+      card.append(top, title, meta);
+      listEl.append(card);
+    }
+    return;
+  }
+
+  const items =
+    radarMode === "new"
+      ? pick(modelsData.newlyDiscovered)
+      : pick(modelsData.recentReleases);
+
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "radarEmpty";
+    empty.textContent =
+      radarMode === "new"
+        ? "相比上次扫描暂无新增模型。首次运行会建立基线，后续新上线的模型会自动高亮显示。"
+        : "所选筛选条件下近 30 天暂无新模型记录。";
+    listEl.append(empty);
+    return;
+  }
+
+  for (const m of items) {
+    const card = document.createElement("article");
+    card.className = "modelCard" + (m.isNew ? " isNew" : "");
+    const top = document.createElement("div");
+    top.className = "modelCardTop";
+    const tag = document.createElement("span");
+    tag.className = "vendorTag";
+    tag.textContent = m.vendorLabel || m.vendor;
+    top.append(tag);
+    if (m.isNew) {
+      const badge = document.createElement("span");
+      badge.className = "newBadge";
+      badge.textContent = "NEW";
+      top.append(badge);
+    } else if (m.createdAt || m.firstSeenAt) {
+      const dt = document.createElement("span");
+      dt.className = "modelCardId";
+      dt.textContent = (m.createdAt || m.firstSeenAt).slice(0, 10);
+      top.append(dt);
+    }
+    const title = document.createElement("div");
+    title.className = "modelCardTitle";
+    title.textContent = m.name;
+    title.title = m.name;
+    const idEl = document.createElement("div");
+    idEl.className = "modelCardId";
+    idEl.textContent = m.canonicalId;
+    idEl.title = m.id;
+    const meta = document.createElement("div");
+    meta.className = "modelCardMeta";
+    const ctxText = m.contextLength
+      ? Math.round(m.contextLength / 1024) + "K 上下文"
+      : "上下文未知";
+    meta.textContent = `${ctxText} · ${formatModelPrice(m.pricingUsdPer1M)}`;
+    card.append(top, title, idEl, meta);
+    listEl.append(card);
+  }
+}
+
+async function loadModels(force = false) {
+  const btn = $("radarRefresh");
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  $("radarMeta").textContent = force ? "正在联网检测各厂新模型…" : "读取模型目录…";
+  try {
+    const res = await fetch(force ? "/api/models?refresh=1" : "/api/models", {
+      headers: { "X-Observatory": "local" },
+    });
+    if (!res.ok) throw Error("Models unavailable");
+    modelsData = await res.json();
+    renderRadar();
+  } catch (err) {
+    console.error(err);
+    $("radarMeta").textContent = "新模型检测失败，可稍后点击重试";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+toggle("radarMode", radarMode, (key) => {
+  radarMode = key;
+  renderRadar();
+});
+$("radarVendor").onchange = renderRadar;
+$("radarRefresh").onclick = () => loadModels(true);
+loadModels(false);

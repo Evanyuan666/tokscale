@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
+    "models": "node model-watch.mjs",
     "test": "node --test"
   },
   "dependencies": {

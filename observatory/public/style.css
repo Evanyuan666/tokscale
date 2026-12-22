@@ -823,3 +823,131 @@ dialog label {
     font-size: 11px;
   }
 }
+.radar {
+  margin-top: 18px;
+  background: linear-gradient(125deg, #171525, #11111b 72%);
+}
+.radarHead {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#radarMeta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.radarSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 12px;
+  font-size: 12px;
+  color: #ccc7df;
+}
+.radarChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #221f32;
+  border: 1px solid #38334e;
+}
+.radarChip strong {
+  color: #d6c3ff;
+}
+.radarList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #494260 transparent;
+  padding-right: 4px;
+}
+.modelCard {
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: #171622;
+  border: 1px solid #2b293b;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.modelCard.isNew {
+  border-color: #6b4cb0;
+  background: linear-gradient(135deg, #241b39, #171622 65%);
+}
+.modelCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vendorTag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #2c2442;
+  color: #ceb8ff;
+  white-space: nowrap;
+}
+.newBadge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #67e3bc22;
+  color: #67e3bc;
+  border: 1px solid #67e3bc55;
+}
+.modelCardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modelCardId {
+  font-size: 11px;
+  color: #9391aa;
+  font-family: Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modelCardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: #cfc8e4;
+}
+.modelCardMeta span {
+  color: #9e9cb5;
+}
+.radarEmpty {
+  grid-column: 1 / -1;
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed #322f46;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.radarFoot {
+  margin: 12px 0 0;
+  line-height: 1.7;
+  font-size: 12px;
+}
+@media (max-width: 680px) {
+  #radarMeta {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}
